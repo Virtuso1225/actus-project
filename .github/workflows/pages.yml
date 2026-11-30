@@ -18,8 +18,8 @@ jobs:
     steps:
       - name: 원본 배포 묶음 받기
         run: |
-          curl --fail --location --retry 3 --output site.zip https://github.com/Virtuso1225/actus-project/releases/download/actus-original-20261130/actus-pages-original.zip
-          echo "a6d61dd14e7ba9806d1ce580a4c573a8e61110965e50f108b8a25b650a1b23ce  site.zip" | sha256sum --check
+          curl --fail --location --retry 3 --output site.zip https://github.com/Virtuso1225/actus-project/releases/download/actus-20261201/actus-pages-20261201.zip
+          echo "7cbe35c33a169401dd69899f4866fb9fdb04f87d591474f0f742eed68e77d792  site.zip" | sha256sum --check
           unzip -q site.zip -d package
       - name: 전체 파일 해시 검증
         run: |
