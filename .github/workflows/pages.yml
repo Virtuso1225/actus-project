@@ -1,0 +1,42 @@
+name: ACTUS 원본 정적 사이트 배포
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 원본 배포 묶음 받기
+        run: |
+          curl --fail --location --retry 3 --output site.zip https://github.com/Virtuso1225/actus-project/releases/download/actus-original-20261130/actus-pages-original.zip
+          echo "a6d61dd14e7ba9806d1ce580a4c573a8e61110965e50f108b8a25b650a1b23ce  site.zip" | sha256sum --check
+          unzip -q site.zip -d package
+      - name: 전체 파일 해시 검증
+        run: |
+          python3 - <<'PYVERIFY'
+          import hashlib,json,pathlib
+          root=pathlib.Path('package/site')
+          manifest=json.loads(pathlib.Path('package/manifest.json').read_text())
+          for name,info in manifest.items():
+              data=(root/name).read_bytes()
+              assert len(data)==info['bytes'],name
+              assert hashlib.sha256(data).hexdigest()==info['sha256'],name
+          print('원본 파일 검증 통과:',len(manifest))
+          PYVERIFY
+      - name: Pages 배포 파일 준비
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+        with:
+          path: package/site
+      - name: Pages 배포
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
