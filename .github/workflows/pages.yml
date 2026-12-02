@@ -18,15 +18,21 @@ jobs:
     steps:
       - name: 원본 배포 묶음 받기
         run: |
-          curl --fail --location --retry 3 --output site.zip https://github.com/Virtuso1225/actus-project/releases/download/actus-20261201/actus-pages-20261201.zip
-          echo "7cbe35c33a169401dd69899f4866fb9fdb04f87d591474f0f742eed68e77d792  site.zip" | sha256sum --check
+          curl --fail --location --retry 3 --output site.zip https://github.com/Virtuso1225/actus-project/releases/download/actus-20261202/actus-pages-20261202.zip
+          echo "7f97cdef9ff7d31682added275ecad5e74ad7244f24aa192b98c44f727237ef8  site.zip" | sha256sum --check
           unzip -q site.zip -d package
+          curl --fail --location --retry 3 --output delta.zip https://github.com/Virtuso1225/actus-project/releases/download/actus-20261202/actus-pages-20261202-53.zip
+          echo "d71bc3cf70252b94b2b31fa2f81632fcd83feb62eb4e3a839e03e430b5e7323a  delta.zip" | sha256sum --check
+          unzip -oq delta.zip -d package
       - name: 전체 파일 해시 검증
         run: |
           python3 - <<'PYVERIFY'
           import hashlib,json,pathlib
           root=pathlib.Path('package/site')
           manifest=json.loads(pathlib.Path('package/manifest.json').read_text())
+          for path in root.rglob('*'):
+              if path.is_file() and path.relative_to(root).as_posix() not in manifest:
+                  path.unlink()
           for name,info in manifest.items():
               data=(root/name).read_bytes()
               assert len(data)==info['bytes'],name
