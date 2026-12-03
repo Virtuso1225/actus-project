@@ -33,6 +33,9 @@ jobs:
           curl --fail --location --retry 3 --output deltafour.zip https://github.com/Virtuso1225/actus-project/releases/download/actus-20261202/actus-pages-20261203-four.zip
           echo "d3f9f767e0acb33f0fb7d3699fcbe5e3d9fc1f2dc9e2908c05ce044d4aee71f0  deltafour.zip" | sha256sum --check
           unzip -oq deltafour.zip -d package
+          curl --fail --location --retry 3 --output delta43.zip https://github.com/Virtuso1225/actus-project/releases/download/actus-20261202/actus-pages-20261203-43.zip
+          echo "a4b71780e64e29338448cbfb84e08abcec114693bc0e790ae4e9198c8bb6c15c  delta43.zip" | sha256sum --check
+          unzip -oq delta43.zip -d package
       - name: 전체 파일 해시 검증
         run: |
           python3 - <<'PYVERIFY'
